@@ -1,0 +1,20 @@
+# datasets (keep the folder + docs, ignore actual training data)
+datasets/train/*
+!datasets/train/.gitkeep
+
+# training outputs / generated config / caches
+output/
+run_config.yaml
+*.safetensors
+*.ckpt
+*.pt
+
+# python
+__pycache__/
+*.pyc
+.venv/
+venv/
+
+# misc
+.env
+.DS_Store

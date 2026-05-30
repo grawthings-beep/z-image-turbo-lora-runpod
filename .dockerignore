@@ -1,0 +1,16 @@
+.git
+.github
+datasets/train/*
+!datasets/train/.gitkeep
+output/
+run_config.yaml
+*.safetensors
+*.ckpt
+*.pt
+__pycache__/
+*.pyc
+.venv/
+venv/
+.env
+*.md
+!README.md

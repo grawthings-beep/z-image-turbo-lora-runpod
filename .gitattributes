@@ -1,0 +1,16 @@
+# Force LF for everything so shell scripts run on Linux (RunPod) regardless of host OS.
+* text=auto eol=lf
+*.sh text eol=lf
+*.py text eol=lf
+*.yaml text eol=lf
+*.yml text eol=lf
+*.md text eol=lf
+
+# Binaries
+*.png binary
+*.jpg binary
+*.jpeg binary
+*.webp binary
+*.safetensors binary
+*.ckpt binary
+*.pt binary

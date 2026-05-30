@@ -1,0 +1,70 @@
+# Reference AI-Toolkit config for Z-Image Turbo LoRA training.
+# scripts/train.sh generates an equivalent file from env vars at runtime; this
+# copy is here for reference / manual `python run.py config/z_image_turbo_lora.yaml`.
+job: extension
+config:
+  name: "z_image_turbo_lora"
+  process:
+    - type: "sd_trainer"
+      training_folder: "/workspace/z-image-turbo-lora/output"
+      device: cuda:0
+      # trigger_word: "myconcept"   # optional; use a non-word token
+
+      network:
+        type: "lora"
+        linear: 16
+        linear_alpha: 16
+
+      save:
+        dtype: float16
+        save_every: 250
+        max_step_saves_to_keep: 8
+        push_to_hub: false
+
+      datasets:
+        - folder_path: "/workspace/z-image-turbo-lora/datasets/train"
+          caption_ext: "txt"
+          caption_dropout_rate: 0.05
+          cache_latents_to_disk: true
+          resolution: [1024]
+
+      train:
+        batch_size: 1
+        steps: 3000
+        gradient_accumulation_steps: 1
+        train_unet: true
+        train_text_encoder: false
+        gradient_checkpointing: true
+        noise_scheduler: "flowmatch"
+        optimizer: "adamw8bit"
+        lr: 1e-4
+        dtype: bf16
+
+      model:
+        name_or_path: "Tongyi-MAI/Z-Image-Turbo"
+        extras_name_or_path: "Tongyi-MAI/Z-Image-Turbo"
+        arch: "zimage"
+        # The de-distillation training adapter. REQUIRED for Turbo.
+        # It is merged in during training and inverted (-1.0) at sample/inference.
+        assistant_lora_path: "ostris/zimage_turbo_training_adapter/zimage_turbo_training_adapter_v2.safetensors"
+        quantize: false       # transformer full precision = best quality (needs more VRAM)
+        quantize_te: true     # quantize Qwen3-4B text encoder (cheap VRAM win)
+        qtype_te: "qfloat8"
+
+      sample:
+        sampler: "flowmatch"
+        sample_every: 250
+        width: 1024
+        height: 1024
+        prompts:
+          - "a photo of [trigger]"
+          - "[trigger], cinematic lighting, highly detailed"
+        neg: ""
+        seed: 42
+        walk_seed: true
+        guidance_scale: 1.0   # Turbo is CFG-free
+        sample_steps: 8       # Turbo is an 8-step model
+
+meta:
+  name: "z_image_turbo_lora"
+  version: '1.0'
